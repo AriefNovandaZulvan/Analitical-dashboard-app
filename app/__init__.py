@@ -27,21 +27,13 @@ def create_app():
     db.init_app(app)
     ma.init_app(app)
     
-    # Initialize Swagger and add security definitions
-    swagger_obj = swagger(app)
+    # Initialize extensions and services
     jwt.init_app(app)
     scheduler.start()
     
-    # Add JWT security scheme to Swagger documentation
-    with app.app_context():
-        swagger_obj['securityDefinitions'] = {
-            'Bearer': {
-                'type': 'apiKey',
-                'in': 'header',
-                'name': 'Authorization'
-            }
-        }
-        swagger_obj['security'] = [{'Bearer': []}]
+    # Configure Swagger security
+    from app.services.swagger_service import configure_swagger
+    configure_swagger(app)
     
     from app.tasks import send_rating_request
     
